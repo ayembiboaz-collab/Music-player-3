@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5"
+    />
+    <meta name="description" content="SiteDeck turns any website into a personal, app-like experience. A local-first library, launcher and viewer for the web apps you use every day." />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f6fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a11" />
+
+    <title>SiteDeck — Web App Library</title>
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+
+    <!-- Home Screen web app behaviour (iOS reads these, not just the manifest) -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SiteDeck" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <script>
+      // Paint the correct theme before React mounts so the shell never flashes.
+      // The authoritative copy of the preference lives in IndexedDB; this tiny
+      // mirror keeps first paint instant and offline-safe.
+      (function () {
+        try {
+          var stored = localStorage.getItem('sitedeck:theme');
+          var mode = stored === 'light' || stored === 'dark' ? stored : null;
+          var dark =
+            mode === 'dark' ||
+            (mode === null && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', dark);
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+          var accent = localStorage.getItem('sitedeck:accent');
+          if (accent && /^[a-z]+$/.test(accent)) {
+            document.documentElement.dataset.accent = accent;
+          }
+        } catch (e) {
+          /* private mode / storage disabled — fall back to system theme */
+        }
+      })();
+    </script>
+  </head>
+  <body class="h-full">
+    <div id="root" class="h-full"></div>
+    <noscript>
+      <div style="padding: 2rem; font-family: system-ui, sans-serif">
+        SiteDeck is a web application and needs JavaScript enabled to run.
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
